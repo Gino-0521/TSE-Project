@@ -48,9 +48,13 @@ function handleLogin(event) {
     }
     
     // TODO: Add authentication logic here
-    // For now, redirect to employee dashboard
-    console.log('Login with ID:', employeeId);
-    window.location.href = 'employee-dashboard.html';
+    // Show success message with current time
+    const now = new Date();
+    const timeString = now.toLocaleString();
+    alert(`✅ Successful check in today\n\nTime: ${timeString}`);
+    
+    // Return to home page
+    window.location.href = 'firstPage.html';
 }
 
 function redirectToAdmin() {

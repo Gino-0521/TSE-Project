@@ -8,54 +8,52 @@
 </head>
 <body>
     <header>
-        <h1>📊 Employee Attendance System</h1>
-        <p>Streamline your workplace attendance management</p>
+        <div class="header-content">
+            <button class="logo-btn" onclick="goToFirstPage()" title="Back to Home">
+                <span class="logo">🏢</span>
+            </button>
+            <div class="header-text">
+                <h1>📊 Employee Attendance System</h1>
+                <p>Streamline your workplace attendance management</p>
+            </div>
+        </div>
     </header>
 
     <div class="container">
-        <div class="content-wrapper">
-            <!-- Manager Section -->
-            <div class="card">
-                <div class="card-icon manager-icon">👨‍💼</div>
-                <h2>Manager Portal</h2>
-                <p>Access comprehensive attendance reports, manage teams, and make informed decisions with real-time data.</p>
-                
-                <ul class="features">
-                    <li>View team attendance reports</li>
-                    <li>Generate attendance analytics</li>
-                    <li>Manage employee records</li>
-                    <li>Track leave applications</li>
-                    <li>Export reports & data</li>
-                </ul>
-
-                <button class="btn btn-manager" onclick="redirectToManager()">
-                    Manager Login
-                </button>
+        <div class="login-wrapper">
+            <!-- Login Form -->
+            <div class="login-card">
+                <h2>Employee Login</h2>
+                <div id="errorMessage" class="error-message"></div>
+                <form class="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="employeeId">Employee ID</label>
+                        <input type="text" id="employeeId" name="employeeId" placeholder="Enter your Employee ID" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <div>
+                    <button type="submit" class="btn btn-login">Check In</button><br><br>
+                    <button type="button" class="btn btn-history" onclick="goToHistory()">Check Your History</button>
+                    </div>
+                </form>
             </div>
+        </div>
 
-            <!-- Employee Section -->
-            <div class="card employee">
-                <div class="card-icon employee-icon">👤</div>
-                <h2>Employee Portal</h2>
-                <p>Mark your attendance, view your attendance history, and manage your leave requests easily.</p>
-                
-                <ul class="features">
-                    <li>Mark daily attendance</li>
-                    <li>View attendance history</li>
-                    <li>Request leaves</li>
-                    <li>Check personal records</li>
-                    <li>Update profile information</li>
-                </ul>
-
-                <button class="btn btn-employee" onclick="redirectToEmployee()">
-                    Employee Login
-                </button>
-            </div>
+        <!-- Admin Button at Bottom -->
+        <div class="admin-section">
+            <a href="admin/admin-login.html">
+                <button class="btn btn-admin" onclick="location.href='admin/admin-login.html'">Admin Portal</button>
+            </a>
         </div>
     </div>
 
     <footer>
         <p>&copy; 2026 Employee Attendance System. All rights reserved.</p>
+        <h3>Page Developed by Gino</h3>
     </footer>
 
     <script src="script.js"></script>

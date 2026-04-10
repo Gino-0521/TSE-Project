@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Employee Attendance System</title>
+    <link rel="stylesheet" href="../styles.css"> 
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <button class="logo-btn" onclick="goToFirstPage()" title="Back to Home">
+                <span class="logo">🏢</span>
+            </button>
+            <div class="header-text">
+                <h1>🔐 Admin Portal</h1>
+                <p>Manage your employee attendance system</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="login-wrapper">
+            <!-- Admin Login Form -->
+            <div class="login-card admin-card">
+                <h2>Admin Login</h2>
+                <div id="errorMessage" class="error-message"></div>
+                <form class="login-form" onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label for="adminUsername">Admin Username</label>
+                        <input type="text" id="adminUsername" name="adminUsername" placeholder="Enter admin username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="adminPassword">Admin Password</label>
+                        <input type="password" id="adminPassword" name="adminPassword" placeholder="Enter admin password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-admin-login">Login as Admin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Employee Attendance System. All rights reserved.</p>
+        <h3>Page Developed by Gino</h3>
+    </footer>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>

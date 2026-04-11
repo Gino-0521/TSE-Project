@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+.venv/
+venv/
+ENV/
+
+# Distribution / packaging
+__pycache__/
+*.pyc
+
+#flask include db
+instance/
+*.db
+*.sqlite
+
+# Logs and reports
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db

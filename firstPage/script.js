@@ -1,56 +1,9 @@
-// ====== Core Attendance Logic Start ======
-// Try to load existing data from localStorage, otherwise start empty
-let attendanceRecords = JSON.parse(localStorage.getItem('attendanceData')) || []; 
-let df = null; 
-
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof dfd !== 'undefined' && attendanceRecords.length > 0) {
-        df = new dfd.DataFrame(attendanceRecords);
-    }
-});
-
-function addAttendance(employeeId, type) {
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0]; 
-    const timeStr = now.toTimeString().split(' ')[0]; 
-
-    if (type === 'in') {
-        const status = timeStr > '09:00:00' ? 'Late' : 'On Time';
-        
-        attendanceRecords.push({
-            'Employee ID': employeeId, 
-            'Date': dateStr,
-            'Check In Time': timeStr,
-            'Check Out Time': '-', // Default dash
-            'Status': status
-        });
-        console.log(`${employeeId} checked in successfully!`);
-
-    } else if (type === 'out') {
-        let record = attendanceRecords.find(r => r['Employee ID'] === employeeId && r['Date'] === dateStr);
-        if (record) {
-            record['Check Out Time'] = timeStr;
-            console.log(`${employeeId} checked out successfully!`);
-        } else {
-            console.error(`Record not found!`);
-            return; // Exit if no check-in record
-        }
-    }
-    
-    // Save to LocalStorage so Admin page can read it later
-    localStorage.setItem('attendanceData', JSON.stringify(attendanceRecords));
-    
-    if (typeof dfd !== 'undefined') {
-        df = new dfd.DataFrame(attendanceRecords);
-    }
-}
-// ====== Core Attendance Logic End ======
 function goToFirstPage() {
     // Navigate back to first page
     window.location.href = 'firstPage.html';
 }
 
-function handleLogin(event) {
+async function handleLogin(event) {
     event.preventDefault();
     
     const employeeId = document.getElementById('employeeId').value.trim();
@@ -94,15 +47,31 @@ function handleLogin(event) {
         return;
     }
     
-    addAttendance(employeeId, 'in');
-    // TODO: Add authentication logic here
-    // Show success message with current time
-    const now = new Date();
-    const timeString = now.toLocaleString();
-    alert(`✅ Check In Successful\n\nEmployee: ${employeeId}\nTime: ${timeString}`);
-    
-    // Return to home page
-    window.location.href = 'firstPage.html';
+    // If validation passes, attempt to check in
+    try {
+        // Send POST request to Flask backend
+        const response = await fetch('/api/attendance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ employee_id: employeeId, type: 'in' })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            // Show success message with server time and attendance status
+            alert(`✅ Check In Successful\n\nEmployee: ${employeeId}\nServer Time: ${result.server_time}\nStatus: ${result.attendance_status}`);
+            sessionStorage.setItem('currentEmployee', employeeId);
+        } else {
+            // Show error message from server
+            showError(`❌ ${result.message}`);
+        }
+    } catch (error) {
+        showError('❌ Server connection failed. Is Flask running?');
+        console.error(error);
+    }
 }
 
 function redirectToAdmin() {
@@ -168,7 +137,7 @@ function showError(message) {
 }
 
 
-function handleCheckOut() {
+async function handleCheckOut() {
     const employeeId = document.getElementById('employeeId').value.trim();
     const errorDiv = document.getElementById('errorMessage');
     
@@ -182,11 +151,28 @@ function handleCheckOut() {
         return;
     }
 
-    // Call the check-out logic
-    addAttendance(employeeId, 'out');
+    // Check if Employee ID contains invalid characters
+    try {
+        // Send POST request to Flask backend for check-out
+        const response = await fetch('/api/attendance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ employee_id: employeeId, type: 'out' })
+        });
 
-    // Show success message with current time
-    const now = new Date();
-    const timeString = now.toLocaleString();
-    alert(`✅ Check Out Successful\n\nEmployee: ${employeeId}\nTime: ${timeString}`);
+        const result = await response.json();
+
+        if (response.ok) {
+            // Show success message with server time
+            alert(`✅ Check Out Successful\n\nEmployee: ${employeeId}\nServer Time: ${result.server_time}`);
+        } else {
+            // Show error message from server
+            showError(`❌ ${result.message}`);
+        }
+    } catch (error) {
+        showError('❌ Server connection failed. Is Flask running?');
+        console.error(error);
+    }
 }

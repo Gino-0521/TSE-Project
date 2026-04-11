@@ -185,15 +185,16 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Load personal history records (supports 'all' or 'week' filtering)
-function loadMyHistory(filterType = 'all') {
-    const savedData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+async function loadMyHistory(filterType = 'all') {
     const tableBody = document.getElementById('myHistoryTable');
+    tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading records...</td></tr>';
     
-    // Clear the static mock data hardcoded in the HTML
-    tableBody.innerHTML = ''; 
+    try {
+        // Fetch real data from your Flask database
+        const response = await fetch(`/api/history?employee_id=${currentEmployee}`);
+        let myData = await response.json();
 
-    // Filter records to only include the current employee's data
-    let myData = savedData.filter(record => record['Employee ID'] === currentEmployee);
+        tableBody.innerHTML = ''; // Clear loading text
 
     // If the 'week' filter is selected
     if (filterType === 'week') {
@@ -239,6 +240,10 @@ function loadMyHistory(filterType = 'all') {
         `;
         tableBody.innerHTML += row;
     });
+    } catch (error) {
+        console.error("Failed to load history:", error);
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">❌ Error loading data from server.</td></tr>';
+    }
 }
 
 // Click event handler for the "Show This Week" button

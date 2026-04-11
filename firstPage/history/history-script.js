@@ -166,3 +166,83 @@ function exportToExcel() {
         alert("❌ Export failed. Check console for details.");
     }
 }
+
+
+// === Core Logic for My History View ===
+
+// Get the currently logged-in employee ID, default to 'Unknown' if not found
+let currentEmployee = sessionStorage.getItem('currentEmployee') || 'Unknown';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Display the current employee's ID at the top of the page
+    const empIdSpan = document.getElementById('myEmployeeId');
+    if (empIdSpan) {
+        empIdSpan.textContent = currentEmployee;
+    }
+
+    // 2. Load all history records for the current employee by default on page load
+    loadMyHistory('all');
+});
+
+// Load personal history records (supports 'all' or 'week' filtering)
+function loadMyHistory(filterType = 'all') {
+    const savedData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+    const tableBody = document.getElementById('myHistoryTable');
+    
+    // Clear the static mock data hardcoded in the HTML
+    tableBody.innerHTML = ''; 
+
+    // Filter records to only include the current employee's data
+    let myData = savedData.filter(record => record['Employee ID'] === currentEmployee);
+
+    // If the 'week' filter is selected
+    if (filterType === 'week') {
+        const today = new Date();
+        const oneWeekAgo = new Date(today);
+        oneWeekAgo.setDate(today.getDate() - 7); // Get the date 7 days ago
+        
+        myData = myData.filter(record => {
+            const recordDate = new Date(record['Date']);
+            return recordDate >= oneWeekAgo && recordDate <= today;
+        });
+    }
+
+    // If no data is found, show a message
+    if (myData.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No records found for this period.</td></tr>';
+        return;
+    }
+
+    // Render the real data into the table
+    myData.forEach(record => {
+        let statusClass = record['Status'] === 'Late' ? 'late' : 'present';
+        
+        // Calculate simple work duration (if checked out)
+        let duration = '-';
+        if (record['Check In Time'] !== '-' && record['Check Out Time'] !== '-') {
+            const t1 = new Date(`1970-01-01T${record['Check In Time']}Z`);
+            const t2 = new Date(`1970-01-01T${record['Check Out Time']}Z`);
+            let diffHours = (t2 - t1) / (1000 * 60 * 60);
+            if (diffHours > 0) {
+                duration = `${diffHours.toFixed(1)}h`; // Format to one decimal place, e.g., 8.5h
+            }
+        }
+
+        const row = `
+            <tr>
+                <td>${record['Date']}</td>
+                <td>${record['Check In Time']}</td>
+                <td>${record['Check Out Time']}</td>
+                <td><span class="status-badge ${statusClass}">${record['Status']}</span></td>
+                <td>${duration}</td>
+            </tr>
+        `;
+        tableBody.innerHTML += row;
+    });
+}
+
+// Click event handler for the "Show This Week" button
+function filterThisWeek() {
+    loadMyHistory('week');
+    alert("Showing records for the last 7 days.");
+}

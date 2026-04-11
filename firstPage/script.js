@@ -153,6 +153,9 @@ function goToHistory() {
         return;
     }
     
+    // Store the current employee ID in sessionStorage so history page can access it
+    sessionStorage.setItem('currentEmployee', employeeId);
+
     // If validation passes, redirect to history page
     window.location.href = "history/history.html";
 }

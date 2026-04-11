@@ -6,6 +6,7 @@
     <title>Attendance History - Employee Attendance System</title>
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="history-styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/danfojs@1.1.2/lib/bundle.js"></script>
 </head>
 <body>
     <header>
@@ -106,6 +107,7 @@
                         <input type="text" id="employeeFilter" class="filter-input" placeholder="Search Employee ID or Name">
                         <input type="month" id="monthFilterAll" class="filter-input">
                         <button class="btn btn-filter" onclick="filterAllHistory()">Filter</button>
+                        <button class="btn btn-filter" style="background-color: #28a745; margin-left: auto;" onclick="exportToExcel()">📥 Export to Excel</button>
                     </div>
 
                     <div class="admin-notice">

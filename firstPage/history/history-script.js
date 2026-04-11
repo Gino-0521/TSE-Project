@@ -1,5 +1,5 @@
 // Determine if user is admin (you would get this from session/authentication)
-let isAdmin = false;
+let isAdmin = true; // Set to true for testing, replace with actual logic
 
 function goToFirstPage() {
     // Navigate back to first page
@@ -101,5 +101,68 @@ function setAdminStatus(adminStatus) {
         allHistoryBtn.style.display = 'none';
     } else {
         allHistoryBtn.style.display = 'block';
+    }
+}
+
+
+// === Admin Data Load & Export Logic ===
+
+// Load data into Admin Table when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadAdminTable();
+});
+
+function loadAdminTable() {
+    // Read data from localStorage
+    const savedData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+    const tableBody = document.getElementById('allHistoryTable');
+    
+    // Clear existing hardcoded mock data
+    tableBody.innerHTML = '';
+    
+    if (savedData.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No attendance records found.</td></tr>';
+        return;
+    }
+
+    // Populate table with real data
+    savedData.forEach(record => {
+        let statusClass = record['Status'] === 'Late' ? 'late' : 'present';
+        
+        // Build table row
+        const row = `
+            <tr>
+                <td>${record['Employee ID']}</td>
+                <td>-</td> <td>${record['Date']}</td>
+                <td>${record['Check In Time']}</td>
+                <td>${record['Check Out Time']}</td>
+                <td><span class="status-badge ${statusClass}">${record['Status']}</span></td>
+                <td>-</td> </tr>
+        `;
+        tableBody.innerHTML += row;
+    });
+}
+
+// Export to Excel/CSV function using Danfo.js
+function exportToExcel() {
+    const savedData = JSON.parse(localStorage.getItem('attendanceData'));
+    
+    if (!savedData || savedData.length === 0) {
+        alert("❌ No data available to export.");
+        return;
+    }
+
+    try {
+        // Create a DataFrame from the saved data
+        const exportDf = new dfd.DataFrame(savedData);
+        
+        // Use Danfo.js built-in toCSV method (Excel can open CSV natively)
+        // This will automatically trigger a file download in the browser
+        dfd.toCSV(exportDf, { fileName: "Employee_Attendance_Report.csv", download: true });
+        
+        alert("✅ Export successful! The file has been downloaded.");
+    } catch (error) {
+        console.error("Export failed:", error);
+        alert("❌ Export failed. Check console for details.");
     }
 }

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Attendance System</title>
     <link rel="stylesheet" href="styles.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/danfojs@1.1.2/lib/bundle.js"></script>
 </head>
 <body>
     <header>
@@ -36,8 +38,12 @@
                         <input type="password" id="password" name="password" placeholder="Enter your password" required>
                     </div>
                     <div>
-                    <button type="submit" class="btn btn-login">Check In</button><br><br>
-                    <button type="button" class="btn btn-history" onclick="goToHistory()">Check Your History</button>
+                        <button type="submit" class="btn btn-login">Check In</button>
+                        
+                        <button type="button" class="btn btn-login" style="background-color: #f6ad55; margin-top: 10px;" onclick="handleCheckOut()">Check Out</button>
+                        
+                        <br><br>
+                        <button type="button" class="btn btn-history" onclick="goToHistory()">Check Your History</button>
                     </div>
                 </form>
             </div>

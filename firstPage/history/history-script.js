@@ -112,11 +112,15 @@ document.addEventListener('DOMContentLoaded', function() {
     loadAdminTable();
 });
 
-function loadAdminTable() {
-    // Read data from localStorage
-    const savedData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+async function loadAdminTable() {
     const tableBody = document.getElementById('allHistoryTable');
+    tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading records from database...</td></tr>';
     
+    try {
+        // Fetch ALL data from your Flask database (No employee_id parameter needed for Admin)
+        const response = await fetch('/api/history');
+        const savedData = await response.json();
+
     // Clear existing hardcoded mock data
     tableBody.innerHTML = '';
     
@@ -129,6 +133,17 @@ function loadAdminTable() {
     savedData.forEach(record => {
         let statusClass = record['Status'] === 'Late' ? 'late' : 'present';
         
+        // Calculate duration if checked out
+        let duration = '-';
+        if (record['Check In Time'] !== '-' && record['Check Out Time'] !== '-') {
+            const t1 = new Date(`1970-01-01T${record['Check In Time']}Z`);
+            const t2 = new Date(`1970-01-01T${record['Check Out Time']}Z`);
+            let diffHours = (t2 - t1) / (1000 * 60 * 60);
+            if (diffHours > 0) {
+                duration = `${diffHours.toFixed(1)}h`;
+            }
+        }
+
         // Build table row
         const row = `
             <tr>
@@ -141,29 +156,58 @@ function loadAdminTable() {
         `;
         tableBody.innerHTML += row;
     });
+    } catch (error) {
+        console.error("Failed to load admin history:", error);
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:red;">❌ Error loading data from server.</td></tr>';
+    }
 }
 
-// Export to Excel/CSV function using Danfo.js
-function exportToExcel() {
-    const savedData = JSON.parse(localStorage.getItem('attendanceData'));
-    
-    if (!savedData || savedData.length === 0) {
-        alert("❌ No data available to export.");
-        return;
-    }
-
+//  Export to Excel using Real Database Data 
+async function exportToExcel() {
     try {
-        // Create a DataFrame from the saved data
-        const exportDf = new dfd.DataFrame(savedData);
+        // Fetch fresh data from DB right before exporting
+        const response = await fetch('/api/history');
+        const savedData = await response.json();
+    
+        if (!savedData || savedData.length === 0) {
+            alert("❌ No data available to export.");
+            return;
+        }
         
-        // Use Danfo.js built-in toCSV method (Excel can open CSV natively)
-        // This will automatically trigger a file download in the browser
-        dfd.toCSV(exportDf, { fileName: "Employee_Attendance_Report.csv", download: true });
-        
+        // 2. Convert JSON to CSV format manually (No Danfo.js needed)
+        const headers = Object.keys(savedData[0]);
+        const csvRows = [];
+
+        // Add header row
+        csvRows.push(headers.join(','));
+
+        // Add data rows
+        for (const row of savedData) {
+            const values = headers.map(header => {
+                let val = row[header] === null ? '-' : row[header];
+                // Wrap values in quotes to handle any commas inside the data
+                return `"${val}"`; 
+            });
+            csvRows.push(values.join(','));
+        }
+
+        // Create a Blob from the CSV data
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'Employee_Attendance_Report.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
         alert("✅ Export successful! The file has been downloaded.");
     } catch (error) {
-        console.error("Export failed:", error);
-        alert("❌ Export failed. Check console for details.");
+        console.error("Failed to fetch data for export:", error);
+        alert("❌ Failed to fetch data for export.");
+        return;
     }
 }
 

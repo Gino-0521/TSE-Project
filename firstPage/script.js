@@ -5,72 +5,91 @@ function goToFirstPage() {
 
 async function handleLogin(event) {
     event.preventDefault();
-    
     const employeeId = document.getElementById('employeeId').value.trim();
     const password = document.getElementById('password').value.trim();
     const errorDiv = document.getElementById('errorMessage');
-    
+
     // Clear previous error messages
     errorDiv.textContent = '';
     errorDiv.style.display = 'none';
-    
-    // Validate Employee ID
+
+    // ==========================================
+    // Input validation before calling backend API
+    // ==========================================
     if (employeeId === '') {
         showError('❌ Please enter your Employee ID');
         return;
     }
-    
+
     if (employeeId.length < 3) {
         showError('❌ Employee ID must be at least 3 characters long');
         return;
     }
-    
-    // Check if Employee ID contains invalid characters (only alphanumeric and dash allowed)
+
     if (!/^[a-zA-Z0-9\-]+$/.test(employeeId)) {
         showError('❌ Employee ID can only contain letters, numbers, and dashes');
         return;
     }
-    
-    // Validate Password
+
     if (password === '') {
         showError('❌ Please enter your Password');
         return;
     }
-    
+
     if (password.length < 4) {
         showError('❌ Password must be at least 4 characters long');
         return;
     }
-    
+
     if (password.length > 50) {
         showError('❌ Password must not exceed 50 characters');
         return;
     }
-    
-    // If validation passes, attempt to check in
+
+    // ==========================================
+    // Input validation passed, now proceed to call backend API for login and check-in
+    // ==========================================
     try {
-        // Send POST request to Flask backend
-        const response = await fetch('/api/attendance', {
+        // First step: Verify login credentials with backend
+        const loginRes = await fetch('/api/login', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ employee_id: employeeId, password: password })
+        });
+        
+        const loginData = await loginRes.json();
+
+        // If login fails (e.g., wrong password), show error and stop
+        if (!loginRes.ok) {
+            showError(`❌ ${loginData.message}`);
+            return; // Stop execution if login fails
+        }
+
+        // Login successful, store user info in sessionStorage for later use
+        sessionStorage.setItem('currentEmployee', loginData.employee_id);
+        sessionStorage.setItem('userRole', loginData.role);
+        sessionStorage.setItem('userName', loginData.name);
+
+        // Second step: Perform check-in after successful login
+        const checkInRes = await fetch('/api/attendance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ employee_id: employeeId, type: 'in' })
         });
+        
+        const checkInData = await checkInRes.json();
 
-        const result = await response.json();
-
-        if (response.ok) {
-            // Show success message with server time and attendance status
-            alert(`✅ Check In Successful\n\nEmployee: ${employeeId}\nServer Time: ${result.server_time}\nStatus: ${result.attendance_status}`);
-            sessionStorage.setItem('currentEmployee', employeeId);
+        if (checkInRes.ok) {
+            // Check-in successful, show welcome message with check-in time and status
+            alert(`✅ Welcome ${loginData.name}!\nCheck In Successful at ${checkInData.server_time}\nStatus: ${checkInData.attendance_status}`);
+            window.location.href = "history/history.html"; 
         } else {
-            // Show error message from server
-            showError(`❌ ${result.message}`);
+            // Check-in failed (e.g., already checked in), show error message from server
+            showError(`❌ ${checkInData.message}`);
         }
     } catch (error) {
-        showError('❌ Server connection failed. Is Flask running?');
-        console.error(error);
+        showError('❌ Front-end crash or server offline. Check console.');
+        console.error("Detailed error:", error);
     }
 }
 
@@ -137,8 +156,11 @@ function showError(message) {
 }
 
 
-async function handleCheckOut() {
+async function handleCheckOut(event) {
+    if (event) event.preventDefault();
+
     const employeeId = document.getElementById('employeeId').value.trim();
+    const password = document.getElementById('password').value.trim();
     const errorDiv = document.getElementById('errorMessage');
     
     // Clear previous error messages
@@ -154,22 +176,34 @@ async function handleCheckOut() {
     // Check if Employee ID contains invalid characters
     try {
         // Send POST request to Flask backend for check-out
-        const response = await fetch('/api/attendance', {
+        const loginRes = await fetch('/api/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ employee_id: employeeId, type: 'out' })
+            body: JSON.stringify({ employee_id: employeeId, password: password })
         });
 
-        const result = await response.json();
+        const loginData = await loginRes.json();
 
-        if (response.ok) {
-            // Show success message with server time
-            alert(`✅ Check Out Successful\n\nEmployee: ${employeeId}\nServer Time: ${result.server_time}`);
+        if (!loginRes.ok) {
+            showError(`❌ ${loginData.message}`);
+            return;
+        }
+
+        // Now perform the check-out call
+        const checkOutRes = await fetch('/api/attendance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ employee_id: employeeId, type: 'out' }) // 明确发送 type: 'out'
+        });
+        const checkOutData = await checkOutRes.json();
+
+        if (checkOutRes.ok) {
+            alert(`✅ Goodbye ${loginData.name}!\nCheck Out Successful at ${checkOutData.server_time}`);
         } else {
-            // Show error message from server
-            showError(`❌ ${result.message}`);
+            // Show error message from server if check-out fails (e.g., not checked in yet)
+            showError(`❌ ${checkOutData.message}`);
         }
     } catch (error) {
         showError('❌ Server connection failed. Is Flask running?');

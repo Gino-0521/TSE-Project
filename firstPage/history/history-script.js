@@ -73,24 +73,44 @@ function filterAllHistory() {
     alert('Filtering attendance records with:\nEmployee: ' + (employeeFilter || 'All') + '\nMonth: ' + (monthFilter || 'All'));
 }
 
-// Initialize page
 document.addEventListener('DOMContentLoaded', function() {
-    // Check if user is admin (from session/localStorage/etc)
-    // For now, you can set this based on how you're tracking authentication
-    // Example: isAdmin = sessionStorage.getItem('isAdmin') === 'true';
-    
-    // Hide "All Employees" button if not admin
-    const allHistoryBtn = document.getElementById('allHistoryBtn');
-    if (!isAdmin) {
-        allHistoryBtn.style.display = 'none';
+    // 1. Get current employee info from sessionStorage (set during login)
+    let currentEmployee = sessionStorage.getItem('currentEmployee') || 'Unknown';
+    let userRole = sessionStorage.getItem('userRole') || 'staff'; 
+    let userName = sessionStorage.getItem('userName') || 'Unknown'; // 获取真实姓名
+
+    // 2. Display employee ID and name at the top of the page
+    const empIdSpan = document.getElementById('myEmployeeId');
+    if (empIdSpan) {
+        empIdSpan.textContent = currentEmployee;
     }
     
-    // Set default month filter to current month
-    const monthInput = document.getElementById('monthFilter');
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    monthInput.value = year + '-' + month;
+    //Show employee name if available
+    const empNameSpan = document.getElementById('myEmployeeName'); 
+    if (empNameSpan) {
+        empNameSpan.textContent = userName;
+    }
+
+    // ==========================================
+    // 3. Show/hide admin-only buttons based on user role
+    // ==========================================
+    const btnById = document.getElementById('allHistoryBtn');
+    const btnByClick = document.querySelector('button[onclick*="all"]');
+
+    if (userRole === 'admin') {
+        // Show admin-only buttons
+        if (btnById) btnById.style.display = 'inline-block';
+        if (btnByClick) btnByClick.style.display = 'inline-block';
+        console.log("Welcome Admin! Buttons shown.");
+    } else {
+        // Hide admin-only buttons for non-admin users
+        if (btnById) btnById.style.display = 'none';
+        if (btnByClick) btnByClick.style.display = 'none';
+        console.log("Welcome Staff. Buttons hidden.");
+    }
+
+    // 4. Load personal history records for the current employee by default on page load
+    loadMyHistory('all');
 });
 
 // Optional: Function to set admin status (call this from your authentication system)
@@ -148,7 +168,8 @@ async function loadAdminTable() {
         const row = `
             <tr>
                 <td>${record['Employee ID']}</td>
-                <td>-</td> <td>${record['Date']}</td>
+                <td>${record['Name']}</td>
+                <td>${record['Date']}</td>
                 <td>${record['Check In Time']}</td>
                 <td>${record['Check Out Time']}</td>
                 <td><span class="status-badge ${statusClass}">${record['Status']}</span></td>

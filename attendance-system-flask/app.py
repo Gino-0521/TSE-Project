@@ -123,8 +123,13 @@ def get_history():
 
     result = []
     for r in records:
+        # For each attendance record, we also want to fetch the employee's name from the User table
+        user = User.query.filter_by(employee_id=r.employee_id).first()
+        emp_name = user.name if user else "Unknown" 
+
         result.append({
             "Employee ID": r.employee_id,
+            "Name": emp_name,             
             "Date": r.date,
             "Check In Time": r.check_in_time,
             "Check Out Time": r.check_out_time,
@@ -174,9 +179,9 @@ if __name__ == '__main__':
         db.create_all()
         # Create default users if they don't exist
         if not User.query.filter_by(role='admin').first():
-            admin = User(employee_id='ADMIN01', name='YY', password='admin123', role='admin')
+            admin1 = User(employee_id='ADMIN01', name='ADMIN User', password='admin123', role='admin')
             staff = User(employee_id='EMP001', name='John Doe', password='password123', role='staff')
-            db.session.add_all([admin, staff])
+            db.session.add_all([admin1, staff])
             db.session.commit()
             print("Default users created: ADMIN01/admin123 and EMP001/password123")
     

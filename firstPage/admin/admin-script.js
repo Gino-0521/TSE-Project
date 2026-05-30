@@ -3,7 +3,7 @@ function goToFirstPage() {
     window.location.href = '../firstPage.html';
 }
 
-function handleAdminLogin(event) {
+async function handleAdminLogin(event) {
     event.preventDefault();
     
     const adminUsername = document.getElementById('adminUsername').value.trim();
@@ -47,10 +47,30 @@ function handleAdminLogin(event) {
         return;
     }
     
-    // TODO: Add admin authentication logic here
-    // For now, redirect to admin dashboard
-    console.log('Admin login with username:', adminUsername);
-    window.location.href = 'admin-dashboard.html';
+    // Call backend API for admin authentication
+    try {
+        const loginRes = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ admin_id: adminUsername, password: adminPassword })
+        });
+        
+        const loginData = await loginRes.json();
+        
+        if (loginRes.ok) {
+            // Store admin info in sessionStorage
+            sessionStorage.setItem('adminId', loginData.admin_id);
+            sessionStorage.setItem('adminName', loginData.admin_name);
+            
+            // Redirect to admin dashboard
+            window.location.href = 'admin-dashboard.html';
+        } else {
+            showError(`❌ ${loginData.message}`);
+        }
+    } catch (error) {
+        showError('❌ Server connection failed. Is Flask running?');
+        console.error(error);
+    }
 }
 
 function showError(message) {

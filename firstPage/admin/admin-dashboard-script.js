@@ -1,0 +1,313 @@
+let allRecords = [];
+let adminRecords = [];
+let employeeRecords = [];
+let currentEditingRecordId = null;
+let currentViewMode = 'both';
+
+// Initialize the dashboard
+async function initializeDashboard() {
+    // Check if admin is logged in
+    const adminId = sessionStorage.getItem('adminId');
+    const adminName = sessionStorage.getItem('adminName');
+    
+    if (!adminId || !adminName) {
+        window.location.href = 'admin-login.html';
+        return;
+    }
+    
+    // Display admin welcome message
+    document.getElementById('adminWelcome').textContent = `Welcome, ${adminName}!`;
+    
+    // Load attendance records
+    await loadAttendanceRecords();
+}
+
+// Load all attendance records from backend
+async function loadAttendanceRecords() {
+    try {
+        const response = await fetch('/api/admin/attendance');
+        const data = await response.json();
+        
+        allRecords = data;
+        
+        // Separate records by role
+        adminRecords = allRecords.filter(record => {
+            // Check if employee is an admin
+            return record.employee_id && record.employee_id.includes('ADMIN');
+        });
+        employeeRecords = allRecords.filter(record => {
+            return record.employee_id && !record.employee_id.includes('ADMIN');
+        });
+        
+        displayRecords();
+    } catch (error) {
+        alert('❌ Failed to load records. Please refresh the page.');
+        console.error('Error loading records:', error);
+    }
+}
+
+// Display records in appropriate view mode
+function displayRecords() {
+    if (currentViewMode === 'both') {
+        displayBothTables();
+    } else if (currentViewMode === 'admin') {
+        displayAdminOnlyTable();
+    } else if (currentViewMode === 'employee') {
+        displayEmployeeOnlyTable();
+    }
+}
+
+// Display both tables side by side
+function displayBothTables() {
+    const adminTableBody = document.getElementById('adminTableBody');
+    const employeeTableBody = document.getElementById('employeeTableBody');
+    const adminEmptyMsg = document.getElementById('adminEmptyMessage');
+    const employeeEmptyMsg = document.getElementById('employeeEmptyMessage');
+    
+    // Filter admin records
+    const filteredAdminRecords = filterRecordsBySearch(adminRecords);
+    displayTableRecords(filteredAdminRecords, adminTableBody, adminEmptyMsg);
+    
+    // Filter employee records
+    const filteredEmployeeRecords = filterRecordsBySearch(employeeRecords);
+    displayTableRecords(filteredEmployeeRecords, employeeTableBody, employeeEmptyMsg);
+}
+
+// Display admin records in full width table
+function displayAdminOnlyTable() {
+    const adminTableBody = document.getElementById('adminTableFullBody');
+    const adminEmptyMsg = document.getElementById('adminOnlyEmptyMessage');
+    
+    const filteredAdminRecords = filterRecordsBySearch(adminRecords);
+    displayTableRecords(filteredAdminRecords, adminTableBody, adminEmptyMsg);
+}
+
+// Display employee records in full width table
+function displayEmployeeOnlyTable() {
+    const employeeTableBody = document.getElementById('employeeTableFullBody');
+    const employeeEmptyMsg = document.getElementById('employeeOnlyEmptyMessage');
+    
+    const filteredEmployeeRecords = filterRecordsBySearch(employeeRecords);
+    displayTableRecords(filteredEmployeeRecords, employeeTableBody, employeeEmptyMsg);
+}
+
+// Set view mode
+function setViewMode(mode) {
+    currentViewMode = mode;
+    
+    // Update button states
+    const buttons = document.querySelectorAll('.btn-view-mode');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Hide all views
+    document.getElementById('bothTablesView').style.display = 'none';
+    document.getElementById('adminOnlyView').style.display = 'none';
+    document.getElementById('employeeOnlyView').style.display = 'none';
+    
+    // Show selected view
+    if (mode === 'both') {
+        document.getElementById('bothTablesView').style.display = 'block';
+    } else if (mode === 'admin') {
+        document.getElementById('adminOnlyView').style.display = 'block';
+    } else if (mode === 'employee') {
+        document.getElementById('employeeOnlyView').style.display = 'block';
+    }
+    
+    // Refresh records for the new view
+    displayRecords();
+}
+
+// Helper function to filter records by search and date
+function filterRecordsBySearch(records) {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    return records.filter(record => {
+        const matchesSearch = !searchTerm || 
+            record.employee_id.toLowerCase().includes(searchTerm) || 
+            record.name.toLowerCase().includes(searchTerm);
+        
+        const matchesDate = !dateFilter || record.date === dateFilter;
+        
+        return matchesSearch && matchesDate;
+    });
+}
+
+// Helper function to display records in a table
+function displayTableRecords(records, tableBody, emptyMsg) {
+    tableBody.innerHTML = '';
+    
+    if (records.length === 0) {
+        emptyMsg.style.display = 'block';
+        return;
+    }
+    
+    emptyMsg.style.display = 'none';
+    
+    records.forEach(record => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${record.employee_id}</td>
+            <td>${record.name}</td>
+            <td>${record.date}</td>
+            <td>${record.check_in_time}</td>
+            <td>${record.check_out_time}</td>
+            <td><span class="status-badge status-${record.status.toLowerCase().replace(' ', '-')}">${record.status}</span></td>
+            <td>${record.updated_by ? record.updated_by : '-'}</td>
+            <td>
+                <button class="btn btn-edit" onclick="openEditModal(${record.id})">✏️ Edit</button>
+                <button class="btn btn-delete" onclick="deleteRecord(${record.id})">🗑️ Delete</button>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+// Filter table based on search and date
+function filterTable() {
+    displayRecords();
+}
+
+// Clear all filters
+function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('dateFilter').value = '';
+    displayRecords();
+}
+
+// Open edit modal
+function openEditModal(recordId) {
+    const record = allRecords.find(r => r.id === recordId);
+    
+    if (!record) {
+        alert('❌ Record not found');
+        return;
+    }
+    
+    currentEditingRecordId = recordId;
+    
+    // Populate modal fields
+    document.getElementById('editEmployeeId').value = record.employee_id;
+    document.getElementById('editEmployeeName').value = record.name;
+    document.getElementById('editDate').value = record.date;
+    document.getElementById('editCheckInTime').value = record.check_in_time !== '-' ? record.check_in_time : '';
+    document.getElementById('editCheckOutTime').value = record.check_out_time !== '-' ? record.check_out_time : '';
+    document.getElementById('editStatus').value = record.status;
+    
+    // Show modal
+    document.getElementById('editModal').style.display = 'block';
+}
+
+// Close edit modal
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+    currentEditingRecordId = null;
+}
+
+// Save changes to record
+async function saveChanges() {
+    const adminId = sessionStorage.getItem('adminId');
+    
+    const checkInTime = document.getElementById('editCheckInTime').value || '-';
+    const checkOutTime = document.getElementById('editCheckOutTime').value || '-';
+    const status = document.getElementById('editStatus').value;
+    
+    if (!checkInTime && !checkOutTime) {
+        alert('❌ Please enter at least one time value');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin/attendance/${currentEditingRecordId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                check_in_time: checkInTime,
+                check_out_time: checkOutTime,
+                status: status,
+                admin_id: adminId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('✅ Record updated successfully');
+            closeEditModal();
+            await loadAttendanceRecords();
+        } else {
+            alert(`❌ ${data.message}`);
+        }
+    } catch (error) {
+        alert('❌ Failed to update record');
+        console.error('Error updating record:', error);
+    }
+}
+
+// Delete record
+async function deleteRecord(recordId) {
+    if (!confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin/attendance/${recordId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('✅ Record deleted successfully');
+            await loadAttendanceRecords();
+        } else {
+            alert(`❌ ${data.message}`);
+        }
+    } catch (error) {
+        alert('❌ Failed to delete record');
+        console.error('Error deleting record:', error);
+    }
+}
+
+// Export to Excel
+function exportToExcel() {
+    const exportType = document.getElementById('exportType').value;
+    
+    // Create a link and trigger download
+    const link = document.createElement('a');
+    link.href = `/api/admin/export-excel?type=${exportType}`;
+    link.download = `attendance_report_${exportType}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Logout
+function handleLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.removeItem('adminId');
+        sessionStorage.removeItem('adminName');
+        window.location.href = 'admin-login.html';
+    }
+}
+
+// Go to home page
+function goToHome() {
+    if (confirm('Are you sure you want to leave the admin dashboard?')) {
+        sessionStorage.removeItem('adminId');
+        sessionStorage.removeItem('adminName');
+        window.location.href = '../firstPage.html';
+    }
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('editModal');
+    if (event.target == modal) {
+        closeEditModal();
+    }
+}
+
+// Initialize dashboard when page loads
+document.addEventListener('DOMContentLoaded', initializeDashboard);

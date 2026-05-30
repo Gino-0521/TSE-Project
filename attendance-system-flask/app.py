@@ -1,7 +1,10 @@
 import os
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, render_template, request, jsonify, send_from_directory, send_file
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill
 
 # Setup directories
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -156,7 +159,167 @@ def manual_entry():
     return jsonify({"status": "success"})
 
 # ==========================================
-# 6. Page Routes
+# 6. Admin Authentication API
+# ==========================================
+@app.route('/api/admin/login', methods=['POST'])
+def admin_login():
+    data = request.get_json()
+    admin_id = data.get('admin_id')
+    password = data.get('password')
+
+    user = User.query.filter_by(employee_id=admin_id, password=password, role='admin').first()
+    if user:
+        return jsonify({
+            "status": "success",
+            "admin_id": user.employee_id,
+            "admin_name": user.name
+        })
+    return jsonify({"status": "error", "message": "Invalid admin ID or Password"}), 401
+
+# ==========================================
+# 7. Admin Get All Attendance Records API
+# ==========================================
+@app.route('/api/admin/attendance', methods=['GET'])
+def get_all_attendance():
+    search = request.args.get('search', '').lower()
+    date_filter = request.args.get('date', '')
+    
+    records = AttendanceRecord.query.all()
+    
+    result = []
+    for r in records:
+        user = User.query.filter_by(employee_id=r.employee_id).first()
+        emp_name = user.name if user else "Unknown"
+        
+        # Apply search filter
+        if search and search not in r.employee_id.lower() and search not in emp_name.lower():
+            continue
+        
+        # Apply date filter
+        if date_filter and r.date != date_filter:
+            continue
+        
+        result.append({
+            "id": r.id,
+            "employee_id": r.employee_id,
+            "name": emp_name,
+            "date": r.date,
+            "check_in_time": r.check_in_time,
+            "check_out_time": r.check_out_time,
+            "status": r.status,
+            "updated_by": r.updated_by
+        })
+    
+    return jsonify(sorted(result, key=lambda x: (x['date'], x['employee_id']), reverse=True))
+
+# ==========================================
+# 8. Admin Update Attendance Record API
+# ==========================================
+@app.route('/api/admin/attendance/<int:record_id>', methods=['PUT'])
+def update_attendance(record_id):
+    data = request.get_json()
+    record = AttendanceRecord.query.get(record_id)
+    
+    if not record:
+        return jsonify({"status": "error", "message": "Record not found"}), 404
+    
+    record.check_in_time = data.get('check_in_time', record.check_in_time)
+    record.check_out_time = data.get('check_out_time', record.check_out_time)
+    record.status = data.get('status', record.status)
+    record.updated_by = data.get('admin_id')
+    
+    db.session.commit()
+    return jsonify({"status": "success", "message": "Record updated successfully"})
+
+# ==========================================
+# 9. Admin Export to Excel API
+# ==========================================
+@app.route('/api/admin/export-excel', methods=['GET'])
+def export_excel():
+    export_type = request.args.get('type', 'all')
+    records = AttendanceRecord.query.all()
+    
+    # Filter records based on type
+    if export_type == 'admin':
+        records = [r for r in records if 'ADMIN' in r.employee_id]
+    elif export_type == 'employee':
+        records = [r for r in records if 'ADMIN' not in r.employee_id]
+    # 'all' includes all records
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Attendance"
+    
+    # Add headers
+    headers = ["Employee ID", "Name", "Date", "Check In Time", "Check Out Time", "Status", "Updated By"]
+    ws.append(headers)
+    
+    # Style headers with bold font
+    header_font = Font(bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="667eea", end_color="667eea", fill_type="solid")
+    
+    for cell in ws[1]:
+        cell.font = header_font
+        cell.fill = header_fill
+    
+    # Add data
+    for r in records:
+        user = User.query.filter_by(employee_id=r.employee_id).first()
+        emp_name = user.name if user else "Unknown"
+        
+        ws.append([
+            r.employee_id,
+            emp_name,
+            r.date,
+            r.check_in_time,
+            r.check_out_time,
+            r.status,
+            r.updated_by if r.updated_by else "-"
+        ])
+    
+    # Adjust column widths
+    ws.column_dimensions['A'].width = 15
+    ws.column_dimensions['B'].width = 20
+    ws.column_dimensions['C'].width = 12
+    ws.column_dimensions['D'].width = 15
+    ws.column_dimensions['E'].width = 15
+    ws.column_dimensions['F'].width = 15
+    ws.column_dimensions['G'].width = 15
+    
+    # Save to BytesIO
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    report_type_name = {
+        'all': 'all',
+        'admin': 'admin',
+        'employee': 'employee'
+    }.get(export_type, 'all')
+    
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name=f'attendance_report_{report_type_name}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
+    )
+
+# ==========================================
+# 10. Delete Attendance Record API (Optional)
+# ==========================================
+@app.route('/api/admin/attendance/<int:record_id>', methods=['DELETE'])
+def delete_attendance(record_id):
+    record = AttendanceRecord.query.get(record_id)
+    
+    if not record:
+        return jsonify({"status": "error", "message": "Record not found"}), 404
+    
+    db.session.delete(record)
+    db.session.commit()
+    return jsonify({"status": "success", "message": "Record deleted successfully"})
+
+# ==========================================
+# 11. Page Routes
 # ==========================================
 @app.route('/')
 def home(): 
@@ -169,6 +332,10 @@ def history_page():
 @app.route('/admin/admin-login.html')
 def admin_page():
     return render_template('admin/admin-login.html')
+
+@app.route('/admin/admin-dashboard.html')
+def admin_dashboard_page():
+    return render_template('admin/admin-dashboard.html')
 
 @app.route('/<path:filename>')
 def serve_static(filename): 
@@ -185,4 +352,4 @@ if __name__ == '__main__':
             db.session.commit()
             print("Default users created: ADMIN01/admin123 and EMP001/password123")
     
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=3000)

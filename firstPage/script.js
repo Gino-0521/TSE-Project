@@ -80,9 +80,13 @@ async function handleLogin(event) {
         const checkInData = await checkInRes.json();
 
         if (checkInRes.ok) {
-            // Check-in successful, show welcome message with check-in time and status
-            alert(`✅ Welcome ${loginData.name}!\nCheck In Successful at ${checkInData.server_time}\nStatus: ${checkInData.attendance_status}`);
-            window.location.href = "history/history.html"; 
+            // Check-in successful, show success message and clear the form
+            const successMessage = `✅ Welcome ${loginData.name}!\nCheck In Successful at ${checkInData.server_time}\nStatus: ${checkInData.attendance_status}`;
+            showSuccess(successMessage);
+            
+            // Clear the input fields
+            document.getElementById('employeeId').value = '';
+            document.getElementById('password').value = '';
         } else {
             // Check-in failed (e.g., already checked in), show error message from server
             showError(`❌ ${checkInData.message}`);
@@ -173,7 +177,23 @@ function showError(message) {
     const errorDiv = document.getElementById('errorMessage');
     errorDiv.textContent = message;
     errorDiv.style.display = 'block';
+    errorDiv.style.color = '#d32f2f';
+    errorDiv.style.backgroundColor = '#ffebee';
     errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showSuccess(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+    errorDiv.style.color = '#2e7d32';
+    errorDiv.style.backgroundColor = '#e8f5e9';
+    errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    
+    // Auto-hide success message after 4 seconds
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 4000);
 }
 
 

@@ -6,7 +6,6 @@
     <title>Attendance History - Employee Attendance System</title>
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="history-styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/danfojs@1.1.2/lib/bundle.js"></script>
 </head>
 <body>
     <header>
@@ -23,12 +22,6 @@
 
     <div class="container">
         <div class="history-wrapper">
-            <!-- View Toggle Section -->
-            <div class="view-toggle">
-                <button class="toggle-btn active" onclick="switchToMyHistory()" id="myHistoryBtn">My History</button>
-                <button class="toggle-btn" onclick="switchToAllHistory()" id="allHistoryBtn">All Employees</button>
-            </div>
-
             <!-- My History View -->
             <div id="myHistoryView" class="history-view active">
                 <div class="history-card">
@@ -57,122 +50,6 @@
                             </tr>
                         </thead>
                         <tbody id="myHistoryTable">
-                            <tr>
-                                <td>2024-04-10</td>
-                                <td>09:00 AM</td>
-                                <td>05:30 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>8h 30m</td>
-                            </tr>
-                            <tr>
-                                <td>2024-04-09</td>
-                                <td>08:45 AM</td>
-                                <td>05:45 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>9h 00m</td>
-                            </tr>
-                            <tr>
-                                <td>2024-04-08</td>
-                                <td>-</td>
-                                <td>-</td>
-                                <td><span class="status-badge absent">Absent</span></td>
-                                <td>-</td>
-                            </tr>
-                            <tr>
-                                <td>2024-04-07</td>
-                                <td>09:30 AM</td>
-                                <td>05:00 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>7h 30m</td>
-                            </tr>
-                            <tr>
-                                <td>2024-04-06</td>
-                                <td>09:15 AM</td>
-                                <td>05:30 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>8h 15m</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- All Employees History View (Admin Only) -->
-            <div id="allHistoryView" class="history-view">
-                <div class="history-card">
-                    <div class="card-header">
-                        <h2>All Employees Attendance</h2>
-                    </div>
-                    
-                    <div class="filter-section">
-                        <input type="text" id="employeeFilter" class="filter-input" placeholder="Search Employee ID or Name">
-                        <input type="month" id="monthFilterAll" class="filter-input">
-                        <button class="btn btn-filter" onclick="filterAllHistory()">Filter</button>
-                        <button class="btn btn-filter" style="background-color: #28a745; margin-left: auto;" onclick="exportToExcel()">📥 Export to Excel</button>
-                    </div>
-
-                    <div class="admin-notice">
-                        <p>⚠️ <strong>Admin Only View:</strong> You have access to all employees' attendance records. This view is restricted to administrators only.</p>
-                    </div>
-
-                    <table class="history-table">
-                        <thead>
-                            <tr>
-                                <th>Employee ID</th>
-                                <th>Name</th>
-                                <th>Date</th>
-                                <th>Check In Time</th>
-                                <th>Check Out Time</th>
-                                <th>Status</th>
-                                <th>Duration</th>
-                            </tr>
-                        </thead>
-                        <tbody id="allHistoryTable">
-                            <tr>
-                                <td>EMP001</td>
-                                <td>John Doe</td>
-                                <td>2024-04-10</td>
-                                <td>09:00 AM</td>
-                                <td>05:30 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>8h 30m</td>
-                            </tr>
-                            <tr>
-                                <td>EMP002</td>
-                                <td>Jane Smith</td>
-                                <td>2024-04-10</td>
-                                <td>08:45 AM</td>
-                                <td>06:00 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>9h 15m</td>
-                            </tr>
-                            <tr>
-                                <td>EMP003</td>
-                                <td>Bob Johnson</td>
-                                <td>2024-04-10</td>
-                                <td>-</td>
-                                <td>-</td>
-                                <td><span class="status-badge absent">Absent</span></td>
-                                <td>-</td>
-                            </tr>
-                            <tr>
-                                <td>EMP004</td>
-                                <td>Alice Williams</td>
-                                <td>2024-04-10</td>
-                                <td>10:00 AM</td>
-                                <td>05:15 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>7h 15m</td>
-                            </tr>
-                            <tr>
-                                <td>EMP001</td>
-                                <td>John Doe</td>
-                                <td>2024-04-09</td>
-                                <td>08:45 AM</td>
-                                <td>05:45 PM</td>
-                                <td><span class="status-badge present">Present</span></td>
-                                <td>9h 00m</td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -184,7 +61,6 @@
         <p>&copy; 2026 Employee Attendance System. All rights reserved.</p>
     </footer>
 
-    <script src="script.js"></script>
     <script src="history-script.js"></script>
 </body>
 </html>

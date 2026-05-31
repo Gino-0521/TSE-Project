@@ -3,6 +3,7 @@ let adminRecords = [];
 let employeeRecords = [];
 let currentEditingRecordId = null;
 let currentViewMode = 'both';
+let currentTimePeriodFilter = 'all';
 
 // Initialize the dashboard
 async function initializeDashboard() {
@@ -120,17 +121,54 @@ function setViewMode(mode) {
 
 // Helper function to filter records by search and date
 function filterRecordsBySearch(records) {
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-    const dateFilter = document.getElementById('dateFilter').value;
+    const searchTerm = document.getElementById('searchInput')
+                        .value.toLowerCase();
+    const dateFilter = document.getElementById('dateFilter')
+                        .value;
+    const today = new Date();
     
     return records.filter(record => {
         const matchesSearch = !searchTerm || 
-            record.employee_id.toLowerCase().includes(searchTerm) || 
-            record.name.toLowerCase().includes(searchTerm);
+            record.employee_id.toLowerCase()
+              .includes(searchTerm) || 
+            record.name.toLowerCase()
+              .includes(searchTerm);
         
-        const matchesDate = !dateFilter || record.date === dateFilter;
+        const matchesDate = !dateFilter || 
+          record.date === dateFilter;
         
-        return matchesSearch && matchesDate;
+        // Apply time period filter
+        let matchesTimePeriod = true;
+        if (currentTimePeriodFilter !== 'all') {
+            const recordDate = new Date(record.date);
+            
+            if (currentTimePeriodFilter === 'week') {
+                const oneWeekAgo = new Date(today);
+                oneWeekAgo.setDate(today.getDate() - 7);
+                matchesTimePeriod = recordDate >= oneWeekAgo && 
+                  recordDate <= today;
+            } 
+            else if (currentTimePeriodFilter === 'month') {
+                const currentMonth = 
+                  String(today.getMonth() + 1)
+                    .padStart(2, '0');
+                const currentYear = today.getFullYear();
+                const monthYear = 
+                  `${currentYear}-${currentMonth}`;
+                matchesTimePeriod = 
+                  record.date.startsWith(monthYear);
+            } 
+            else if (currentTimePeriodFilter === 'year') {
+                const currentYear = today.getFullYear();
+                matchesTimePeriod = 
+                  record.date.startsWith(
+                    String(currentYear)
+                  );
+            }
+        }
+        
+        return matchesSearch && matchesDate && 
+          matchesTimePeriod;
     });
 }
 
@@ -268,6 +306,32 @@ async function deleteRecord(recordId) {
         alert('❌ Failed to delete record');
         console.error('Error deleting record:', error);
     }
+}
+
+// Filter records by time period
+function filterByTimePeriod(period) {
+    currentTimePeriodFilter = period;
+    
+    // Update button styles
+    const buttons = document.querySelectorAll(
+      '.view-mode-section:last-of-type .btn-view-mode'
+    );
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Refresh the display
+    displayRecords();
+    
+    // Show confirmation message
+    const periodNames = {
+        'week': 'This Week',
+        'month': 'This Month',
+        'year': 'This Year',
+        'all': 'All Time'
+    };
+    console.log(
+      `Filtered to: ${periodNames[period]}`
+    );
 }
 
 // Export to Excel

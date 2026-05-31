@@ -34,9 +34,27 @@
                     </div>
                     
                     <div class="filter-section">
-                        <input type="month" id="monthFilter" class="filter-input">
-                        <button class="btn btn-filter" onclick="filterMyHistory()">Filter</button>
-                        <button class="btn btn-filter" style="background-color: #f6ad55; margin-left: 10px;" onclick="filterThisWeek()">Show This Week</button>
+                        <input type="month" id="monthFilter" 
+                               class="filter-input">
+                        <button class="btn btn-filter" 
+                                onclick="filterMyHistory()">
+                            Filter by Month
+                        </button>
+                        <button class="btn btn-filter" 
+                                style="background-color: #f6ad55;" 
+                                onclick="filterThisWeek()">
+                            📅 This Week
+                        </button>
+                        <button class="btn btn-filter" 
+                                style="background-color: #34c759;" 
+                                onclick="filterThisMonth()">
+                            📆 This Month
+                        </button>
+                        <button class="btn btn-filter" 
+                                style="background-color: #007aff;" 
+                                onclick="filterThisYear()">
+                            📊 This Year
+                        </button>
                     </div>
 
                     <table class="history-table">

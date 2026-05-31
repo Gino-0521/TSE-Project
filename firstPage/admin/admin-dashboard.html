@@ -50,9 +50,43 @@
         <!-- View Mode Toggle -->
         <div class="view-mode-section">
             <label>View Mode:</label>
-            <button class="btn btn-view-mode active" onclick="setViewMode('both')">📊 Both Reports</button>
-            <button class="btn btn-view-mode" onclick="setViewMode('admin')">👤 Admin Only</button>
-            <button class="btn btn-view-mode" onclick="setViewMode('employee')">👥 Employee Only</button>
+            <button class="btn btn-view-mode active" 
+                    onclick="setViewMode('both')">
+                📊 Both Reports
+            </button>
+            <button class="btn btn-view-mode" 
+                    onclick="setViewMode('admin')">
+                👤 Admin Only
+            </button>
+            <button class="btn btn-view-mode" 
+                    onclick="setViewMode('employee')">
+                👥 Employee Only
+            </button>
+        </div>
+
+        <!-- Time Period Filter Section -->
+        <div class="view-mode-section" 
+             style="margin-top: 20px;">
+            <label>Filter by Time Period:</label>
+            <button class="btn btn-view-mode" 
+                    onclick="filterByTimePeriod('week')"
+                    style="background-color: #f6ad55;">
+                📅 This Week
+            </button>
+            <button class="btn btn-view-mode" 
+                    onclick="filterByTimePeriod('month')"
+                    style="background-color: #34c759;">
+                📆 This Month
+            </button>
+            <button class="btn btn-view-mode" 
+                    onclick="filterByTimePeriod('year')"
+                    style="background-color: #007aff;">
+                📊 This Year
+            </button>
+            <button class="btn btn-view-mode" 
+                    onclick="filterByTimePeriod('all')">
+                🕐 All Time
+            </button>
         </div>
 
         <!-- Attendance Records Tables -->

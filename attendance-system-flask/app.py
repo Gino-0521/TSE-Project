@@ -349,6 +349,60 @@ def admin_dashboard_page():
 def serve_static(filename): 
     return send_from_directory(frontend_dir, filename)
 
+# ==========================================
+# 12. Admin Employee Management API
+# ==========================================
+@app.route('/api/admin/users', methods=['GET'])
+def get_all_users():
+    users = User.query.all()
+    result = []
+    for u in users:
+        result.append({
+            "id": u.id,
+            "employee_id": u.employee_id,
+            "name": u.name,
+            "role": u.role
+        })
+    return jsonify(result)
+
+@app.route('/api/admin/users', methods=['POST'])
+def create_user():
+    data = request.get_json()
+    emp_id = data.get('employee_id')
+    name = data.get('name')
+    password = data.get('password')
+    role = data.get('role', 'staff')
+
+    # Prevent creating duplicate employee IDs
+    if User.query.filter_by(employee_id=emp_id).first():
+        return jsonify({"status": "error", "message": "Employee ID already exists!"}), 400
+
+    new_user = User(
+        employee_id=emp_id,
+        name=name,
+        password=generate_password_hash(password),
+        role=role
+    )
+    db.session.add(new_user)
+    db.session.commit()
+    return jsonify({"status": "success", "message": f"User {name} added successfully"})
+
+@app.route('/api/admin/users/<string:emp_id>', methods=['DELETE'])
+def remove_user(emp_id):
+    user = User.query.filter_by(employee_id=emp_id).first()
+    
+    if not user:
+        return jsonify({"status": "error", "message": "User not found"}), 404
+        
+    # Prevent deletion of the main admin account
+    if user.employee_id == 'ADMIN01':
+        return jsonify({"status": "error", "message": "Cannot delete the main admin account!"}), 403
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({"status": "success", "message": "User deleted successfully"})
+
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()

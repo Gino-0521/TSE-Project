@@ -96,27 +96,50 @@ function displayEmployeeOnlyTable() {
 function setViewMode(mode) {
     currentViewMode = mode;
     
-    // Update button states
+    // 1. 安全地更新按钮颜色，不依赖 event 对象，彻底避免报错
     const buttons = document.querySelectorAll('.btn-view-mode');
-    buttons.forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    buttons.forEach(btn => {
+        btn.classList.remove('active');
+        // 自动匹配当前点击的模式来高亮按钮
+        if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(mode)) {
+            btn.classList.add('active');
+        }
+    });
     
-    // Hide all views
-    document.getElementById('bothTablesView').style.display = 'none';
-    document.getElementById('adminOnlyView').style.display = 'none';
-    document.getElementById('employeeOnlyView').style.display = 'none';
-    
-    // Show selected view
+    // 2. 安全地隐藏所有视图
+    const viewIds = ['bothTablesView', 'adminOnlyView', 'employeeOnlyView', 'manageUsersView'];
+    viewIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+
+    // 3. 显示被选中的视图并加载数据
     if (mode === 'both') {
-        document.getElementById('bothTablesView').style.display = 'block';
+        const el = document.getElementById('bothTablesView');
+        if (el) el.style.display = 'block';
+        if (typeof displayRecords === 'function') displayRecords();
+        
     } else if (mode === 'admin') {
-        document.getElementById('adminOnlyView').style.display = 'block';
+        const el = document.getElementById('adminOnlyView');
+        if (el) el.style.display = 'block';
+        if (typeof displayRecords === 'function') displayRecords();
+        
     } else if (mode === 'employee') {
-        document.getElementById('employeeOnlyView').style.display = 'block';
+        const el = document.getElementById('employeeOnlyView');
+        if (el) el.style.display = 'block';
+        if (typeof displayRecords === 'function') displayRecords();
+        
+    } else if (mode === 'manage-users') {
+        const el = document.getElementById('manageUsersView');
+        if (el) el.style.display = 'block';
+        
+        // 确保 loadAllUsers 函数存在才执行
+        if (typeof loadAllUsers === 'function') {
+            loadAllUsers();
+        } else {
+            alert("❌ 代码不完整：找不到 loadAllUsers 函数，请检查是否把刚才的新代码粘贴到了文件最底部。");
+        }
     }
-    
-    // Refresh records for the new view
-    displayRecords();
 }
 
 // Helper function to filter records by search and date
@@ -375,3 +398,124 @@ window.onclick = function(event) {
 
 // Initialize dashboard when page loads
 document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+
+// ==================== Manage Users Section ====================
+async function loadAllUsers() {
+    try {
+        const response = await fetch('/api/admin/users');
+        const users = await response.json();
+        
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+        
+        users.forEach(user => {
+            const roleBadge = user.role === 'admin' ? 
+                '<span class="status-badge status-manual-entry">Admin</span>' : 
+                '<span class="status-badge status-on-time">Staff</span>';
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${user.id}</td>
+                <td><strong>${user.employee_id}</strong></td>
+                <td>${user.name}</td>
+                <td>${roleBadge}</td>
+                <td>
+                    <button class="btn btn-delete" onclick="deleteUserAccount('${user.employee_id}')" 
+                    ${user.employee_id === 'ADMIN01' ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                        Delete
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading users:', error);
+    }
+}
+
+// Open add user modal
+function openAddUserModal() {
+    document.getElementById('newEmpId').value = '';
+    document.getElementById('newEmpName').value = '';
+    document.getElementById('newEmpPassword').value = '';
+    document.getElementById('newEmpRole').value = 'staff';
+    document.getElementById('addUserModal').style.display = 'block';
+}
+
+// Close add user modal
+function closeAddUserModal() {
+    document.getElementById('addUserModal').style.display = 'none';
+}
+
+// Submit new user to backend
+async function submitNewUser() {
+    const empId = document.getElementById('newEmpId').value.trim();
+    const name = document.getElementById('newEmpName').value.trim();
+    const password = document.getElementById('newEmpPassword').value.trim();
+    const role = document.getElementById('newEmpRole').value;
+
+    if (!empId || !name || !password) {
+        alert('Please fill in all fields');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                employee_id: empId,
+                name: name,
+                password: password,
+                role: role
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('✅ ' + data.message);
+            closeAddUserModal();
+            loadAllUsers(); 
+        } else {
+            alert('❌ ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Failed to create user');
+        console.error(error);
+    }
+}
+
+// Delete user
+async function deleteUserAccount(empId) {
+    if (!confirm(`Are you sure you want to permanently delete account ${empId}?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/admin/users/${empId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('✅ ' + data.message);
+            loadAllUsers(); // Refresh table
+        } else {
+            alert('❌ ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Failed to delete user');
+        console.error(error);
+    }
+}
+
+// Ensure clicking outside the modal also closes the add user modal
+window.addEventListener('click', function(event) {
+    const addModal = document.getElementById('addUserModal');
+    if (event.target == addModal) {
+        closeAddUserModal();
+    }
+});

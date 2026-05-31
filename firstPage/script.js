@@ -65,6 +65,12 @@ async function handleLogin(event) {
             return; // Stop execution if login fails
         }
 
+        // Check if the logged-in user is a staff member (not admin)
+        if (loginData.role !== 'staff') {
+            showError('❌ Permission error: This portal is for regular employees only!');
+            return;
+        }
+
         // Login successful, store user info in sessionStorage for later use
         sessionStorage.setItem('currentEmployee', loginData.employee_id);
         sessionStorage.setItem('userRole', loginData.role);
@@ -156,6 +162,12 @@ async function goToHistory() {
         // If login fails (e.g., wrong password), show error and stop
         if (!loginRes.ok) {
             showError(`❌ ${loginData.message}`);
+            return;
+        }
+
+        // Check if the logged-in user is a staff member (not admin)
+        if (loginData.role !== 'staff') {
+            showError('❌ Permission error: You are not a staff member, unable to view staff attendance history!');
             return;
         }
 

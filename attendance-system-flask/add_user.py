@@ -1,5 +1,6 @@
 # add_user.py
 from app import app, db, User
+from werkzeug.security import generate_password_hash
 
 def add_new_account(emp_id, name, password, role):
     with app.app_context():
@@ -13,7 +14,7 @@ def add_new_account(emp_id, name, password, role):
         new_user = User(
             employee_id=emp_id, 
             name=name, 
-            password=password, 
+            password=generate_password_hash(password), 
             role=role
         )
         

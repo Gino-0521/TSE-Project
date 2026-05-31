@@ -5,6 +5,7 @@ from datetime import datetime
 from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # Setup directories
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -45,8 +46,8 @@ def login():
     emp_id = data.get('employee_id')
     pwd = data.get('password')
 
-    user = User.query.filter_by(employee_id=emp_id, password=pwd).first()
-    if user:
+    user = User.query.filter_by(employee_id=emp_id, role='staff').first()
+    if user and check_password_hash(user.password, pwd):
         return jsonify({
             "status": "success",
             "role": user.role,
@@ -54,8 +55,8 @@ def login():
             "employee_id": user.employee_id
         })
     # Check if it's an admin account trying to log in through the wrong portal
-    existing_admin = User.query.filter_by(employee_id=emp_id, password=pwd, role='admin').first()
-    if existing_admin:
+    existing_admin = User.query.filter_by(employee_id=emp_id, role='admin').first()
+    if existing_admin and check_password_hash(existing_admin.password, pwd):
         return jsonify({
             "status": "error", 
             "message": "This is an admin account, please log in to the 【Admin Portal】"
@@ -174,7 +175,7 @@ def admin_login():
     admin_id = data.get('admin_id')
     password = data.get('password')
 
-    user = User.query.filter_by(employee_id=admin_id, password=password, role='admin').first()
+    user = User.query.filter_by(employee_id=admin_id, role='admin').first()
     if user:
         return jsonify({
             "status": "success",
@@ -353,8 +354,8 @@ if __name__ == '__main__':
         db.create_all()
         # Create default users if they don't exist
         if not User.query.filter_by(role='admin').first():
-            admin1 = User(employee_id='ADMIN01', name='ADMIN User', password='admin123', role='admin')
-            staff = User(employee_id='EMP001', name='John Doe', password='password123', role='staff')
+            admin1 = User(employee_id='ADMIN01', name='ADMIN User', password=generate_password_hash('admin123'), role='admin')
+            staff = User(employee_id='EMP001', name='John Doe', password=generate_password_hash('password123'), role='staff')
             db.session.add_all([admin1, staff])
             db.session.commit()
             print("Default users created: ADMIN01/admin123 and EMP001/password123")

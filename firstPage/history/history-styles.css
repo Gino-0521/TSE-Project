@@ -1,37 +1,65 @@
+/* History Page Styles - Modern Design */
+
+:root {
+    --bg-light: #f5f5f7;
+    --bg-white: #ffffff;
+    --text-primary: #1d1d1f;
+    --text-secondary: #86868b;
+    --border-light: #e5e5e7;
+    --border-gray: #d5d5d7;
+    
+    --primary-blue: #0071e3;
+    --primary-blue-hover: #0077ed;
+    --error-red: #a4252c;
+    
+    --font-system: -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', 'Helvetica Neue', sans-serif;
+    
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-focus: 0 0 0 2px rgba(0, 113, 227, 0.1);
+    --shadow-blue: 0 4px 12px rgba(0, 113, 227, 0.15);
+    
+    --transition-fast: all 0.2s ease;
+}
+
 .history-wrapper {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
 }
 
+/* Toggle Section */
 .view-toggle {
     display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
+    gap: 12px;
+    margin-bottom: 32px;
     justify-content: center;
 }
 
 .toggle-btn {
     padding: 10px 20px;
-    border: 2px solid #667eea;
-    background-color: white;
-    color: #667eea;
+    border: 1.5px solid var(--border-gray);
+    background-color: var(--bg-light);
+    color: var(--text-primary);
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--transition-fast);
 }
 
 .toggle-btn:hover {
-    background-color: #f0f0f0;
+    background-color: #efefef;
+    border-color: #999;
 }
 
 .toggle-btn.active {
-    background-color: #667eea;
-    color: white;
+    background-color: var(--primary-blue);
+    color: var(--bg-white);
+    border-color: var(--primary-blue);
 }
 
+/* View States */
 .history-view {
     display: none;
 }
@@ -40,32 +68,36 @@
     display: block;
 }
 
+/* Card Styling */
 .history-card {
-    background: white;
+    background: var(--bg-white);
     border-radius: 12px;
     padding: 40px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
     overflow-x: auto;
 }
 
 .card-header {
-    margin-bottom: 30px;
-    border-bottom: 2px solid #e0e0e0;
-    padding-bottom: 20px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 24px;
 }
 
 .card-header h2 {
-    font-size: 26px;
-    color: #333;
-    margin-bottom: 15px;
-    font-weight: 600;
+    font-size: 28px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
+/* Employee Info */
 .employee-info {
     display: flex;
-    gap: 30px;
-    font-size: 14px;
-    color: #666;
+    gap: 32px;
+    font-size: 13px;
+    color: var(--text-secondary);
 }
 
 .employee-info span {
@@ -74,94 +106,100 @@
 }
 
 .employee-info strong {
-    color: #333;
-    margin-left: 5px;
+    color: var(--text-primary);
+    margin-left: 8px;
+    font-weight: 600;
 }
 
+/* Filter Section */
 .filter-section {
     display: flex;
-    gap: 15px;
-    margin-bottom: 25px;
+    gap: 12px;
+    margin-bottom: 28px;
     flex-wrap: wrap;
     align-items: center;
 }
 
 .filter-input {
-    padding: 10px 15px;
-    border: 2px solid #e0e0e0;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-gray);
     border-radius: 8px;
-    font-size: 14px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13px;
+    font-family: var(--font-system);
 }
 
 .filter-input:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: var(--primary-blue);
+    box-shadow: var(--shadow-focus);
 }
 
 .btn-filter {
-    background-color: #667eea;
-    color: white;
-    padding: 10px 20px;
+    background-color: var(--primary-blue);
+    color: var(--bg-white);
+    padding: 10px 18px;
     border: none;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--transition-fast);
 }
 
 .btn-filter:hover {
-    background-color: #5568d3;
-    transform: translateY(-2px);
+    background-color: var(--primary-blue-hover);
+    box-shadow: var(--shadow-blue);
 }
 
+/* Admin Notice */
 .admin-notice {
-    background-color: #fff9c4;
-    border-left: 4px solid #fbc02d;
-    padding: 15px;
-    border-radius: 4px;
-    margin-bottom: 25px;
-    font-size: 14px;
-    color: #333;
+    background-color: #fff9e6;
+    border-left: 4px solid #f76707;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #704200;
 }
 
 .admin-notice p {
     margin: 0;
 }
 
+/* History Table */
 .history-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .history-table thead {
-    background-color: #f5f5f5;
-    border-bottom: 2px solid #e0e0e0;
+    background-color: var(--bg-light);
+    border-bottom: 1px solid var(--border-light);
 }
 
 .history-table th {
-    padding: 15px;
+    padding: 12px 16px;
     text-align: left;
     font-weight: 600;
-    color: #333;
+    color: var(--text-primary);
 }
 
 .history-table td {
-    padding: 12px 15px;
-    border-bottom: 1px solid #e0e0e0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-light);
     color: #555;
 }
 
 .history-table tbody tr:hover {
-    background-color: #f9f9f9;
+    background-color: #f9f9fb;
 }
 
+/* Status Badges */
 .status-badge {
     display: inline-block;
     padding: 6px 12px;
-    border-radius: 20px;
+    border-radius: 18px;
     font-size: 12px;
     font-weight: 600;
     text-align: center;
@@ -169,23 +207,21 @@
 }
 
 .status-badge.present {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
+    background-color: #ecf5ff;
+    color: var(--primary-blue);
 }
 
 .status-badge.absent {
-    background-color: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
+    background-color: #fef2f2;
+    color: var(--error-red);
 }
 
 .status-badge.late {
-    background-color: #fff3cd;
-    color: #856404;
-    border: 1px solid #ffeeba;
+    background-color: #fff1e6;
+    color: #f76707;
 }
 
+/* Responsive */
 @media (max-width: 768px) {
     .history-card {
         padding: 20px;
@@ -202,9 +238,13 @@
 
     .filter-section {
         flex-direction: column;
+        align-items: stretch;
     }
 
-    .filter-input,
+    .filter-input {
+        width: 100%;
+    }
+
     .btn-filter {
         width: 100%;
     }
@@ -215,14 +255,6 @@
 
     .history-table th,
     .history-table td {
-        padding: 8px 10px;
-    }
-
-    .view-toggle {
-        flex-direction: column;
-    }
-
-    .toggle-btn {
-        width: 100%;
+        padding: 10px 8px;
     }
 }

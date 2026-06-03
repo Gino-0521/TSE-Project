@@ -37,6 +37,9 @@
                         <label for="password">Password</label>
                         <input type="password" id="password" name="password" placeholder="Enter your password" required>
                     </div>
+                    <div class="password-options">
+                        <button type="button" class="forgot-password-btn" onclick="openChangePasswordModal()">Change Password</button>
+                    </div>
                     <div>
                         <button type="submit" class="btn btn-login">Check In</button>
                         
@@ -49,6 +52,39 @@
             </div>
         </div>
 
+        <!-- Password Change Modal -->
+        <div id="changePasswordModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Change Your Password</h2>
+                    <button class="modal-close" onclick="closeChangePasswordModal()">&times;</button>
+                </div>
+                <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                    <div class="form-group">
+                        <label for="changePasswordEmployeeId">Employee ID</label>
+                        <input type="text" id="changePasswordEmployeeId" name="employeeId" placeholder="Enter your Employee ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter your current password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your new password" required>
+                    </div>
+                    <div id="changePasswordError" class="error-message"></div>
+                    <div class="modal-buttons">
+                        <button type="button" class="btn btn-cancel" onclick="closeChangePasswordModal()">Cancel</button>
+                        <button type="submit" class="btn btn-submit">Change Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Admin Button at Bottom -->
         <div class="admin-section">
             <a href="admin/admin-login.html">
@@ -56,8 +92,7 @@
             </a>
         </div>
     </div>
-
-    <footer>
+        <footer>
         <p>&copy; 2026 Employee Attendance System. All rights reserved.</p>
     </footer>
 

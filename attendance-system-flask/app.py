@@ -64,6 +64,47 @@ def login():
     return jsonify({"status": "error", "message": "Invalid ID or Password"}), 401
 
 # ==========================================
+# 2.5. Change Password API
+# ==========================================
+@app.route('/api/change-password', methods=['POST'])
+def change_password():
+    data = request.get_json()
+    emp_id = data.get('employee_id')
+    current_pwd = data.get('current_password')
+    new_pwd = data.get('new_password')
+    confirm_pwd = data.get('confirm_password')
+
+    # Validate inputs
+    if not emp_id or not current_pwd or not new_pwd or not confirm_pwd:
+        return jsonify({"status": "error", "message": "All fields are required"}), 400
+
+    if new_pwd != confirm_pwd:
+        return jsonify({"status": "error", "message": "New passwords do not match"}), 400
+
+    if len(new_pwd) < 4:
+        return jsonify({"status": "error", "message": "Password must be at least 4 characters long"}), 400
+
+    # Find user (both staff and admin)
+    user = User.query.filter_by(employee_id=emp_id).first()
+    
+    if not user:
+        return jsonify({"status": "error", "message": "User not found"}), 404
+
+    # Verify current password
+    if not check_password_hash(user.password, current_pwd):
+        return jsonify({"status": "error", "message": "Current password is incorrect"}), 401
+
+    # Prevent using same password as new password
+    if check_password_hash(user.password, new_pwd):
+        return jsonify({"status": "error", "message": "New password cannot be the same as current password"}), 400
+
+    # Update password
+    user.password = generate_password_hash(new_pwd)
+    db.session.commit()
+
+    return jsonify({"status": "success", "message": "Password changed successfully"})
+
+# ==========================================
 # 3. Attendance API (Check In / Check Out)
 # ==========================================
 @app.route('/api/attendance', methods=['POST'])

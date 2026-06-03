@@ -46,7 +46,7 @@ def login():
     emp_id = data.get('employee_id')
     pwd = data.get('password')
 
-    user = User.query.filter_by(employee_id=emp_id, role='staff').first()
+    user = User.query.filter_by(employee_id=emp_id).first()
     if user and check_password_hash(user.password, pwd):
         return jsonify({
             "status": "success",
@@ -54,13 +54,6 @@ def login():
             "name": user.name,
             "employee_id": user.employee_id
         })
-    # Check if it's an admin account trying to log in through the wrong portal
-    existing_admin = User.query.filter_by(employee_id=emp_id, role='admin').first()
-    if existing_admin and check_password_hash(existing_admin.password, pwd):
-        return jsonify({
-            "status": "error", 
-            "message": "This is an admin account, please log in to the 【Admin Portal】"
-        }), 403
     return jsonify({"status": "error", "message": "Invalid ID or Password"}), 401
 
 # ==========================================

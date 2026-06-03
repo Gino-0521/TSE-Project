@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let userName = sessionStorage.getItem('userName') || 'Unknown'; 
 
     // If no employee info is found, redirect back to login page
-    if (!currentEmployee || userRole !== 'staff') {
+    if (!currentEmployee) {
         alert('❌ Unauthorized access. Please log in as a staff member to view attendance history.');
         window.location.href = '../firstPage.html';
         return;

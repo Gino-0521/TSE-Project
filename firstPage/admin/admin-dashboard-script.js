@@ -96,24 +96,24 @@ function displayEmployeeOnlyTable() {
 function setViewMode(mode) {
     currentViewMode = mode;
     
-    // 1. 安全地更新按钮颜色，不依赖 event 对象，彻底避免报错
+    // Update button styles
     const buttons = document.querySelectorAll('.btn-view-mode');
     buttons.forEach(btn => {
         btn.classList.remove('active');
-        // 自动匹配当前点击的模式来高亮按钮
+        // Check if button's onclick attribute includes the current mode
         if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(mode)) {
             btn.classList.add('active');
         }
     });
     
-    // 2. 安全地隐藏所有视图
+    // Hide all views first
     const viewIds = ['bothTablesView', 'adminOnlyView', 'employeeOnlyView', 'manageUsersView'];
     viewIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
 
-    // 3. 显示被选中的视图并加载数据
+    // Show the selected view and refresh data if necessary
     if (mode === 'both') {
         const el = document.getElementById('bothTablesView');
         if (el) el.style.display = 'block';
@@ -133,11 +133,11 @@ function setViewMode(mode) {
         const el = document.getElementById('manageUsersView');
         if (el) el.style.display = 'block';
         
-        // 确保 loadAllUsers 函数存在才执行
+        // safely call loadAllUsers if it exists
         if (typeof loadAllUsers === 'function') {
             loadAllUsers();
         } else {
-            alert("❌ 代码不完整：找不到 loadAllUsers 函数，请检查是否把刚才的新代码粘贴到了文件最底部。");
+            alert("❌ Failed to load user management section. Please refresh the page.");
         }
     }
 }

@@ -448,4 +448,4 @@ if __name__ == '__main__':
             db.session.commit()
             print("Default users created: ADMIN01/admin123 and EMP001/password123")
     
-    app.run(debug=True, port=3000)
+    app.run(debug=True, port=4000)
